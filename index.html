@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16181d">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Zpěvník</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ===== SEZNAM ===== -->
+<section id="listView" class="view active">
+  <header class="topbar">
+    <div class="searchwrap">
+      <span class="ico">🔍</span>
+      <input id="q" type="search" placeholder="Hledej název, interpreta nebo kus textu…" autocomplete="off" spellcheck="false">
+      <button id="qClear" class="iconbtn small" aria-label="Smazat">✕</button>
+    </div>
+    <button id="btnRandom" class="iconbtn" title="Náhodná píseň">🎲</button>
+    <button id="btnAdd" class="iconbtn" title="Přidat píseň">＋</button>
+    <button id="btnSettings" class="iconbtn" title="Nastavení">⚙︎</button>
+  </header>
+  <nav id="chips" class="chips"></nav>
+  <div id="count" class="count"></div>
+  <ul id="list" class="list"></ul>
+</section>
+
+<!-- ===== PÍSEŇ ===== -->
+<section id="songView" class="view">
+  <header class="topbar songbar">
+    <button id="btnBack" class="iconbtn" title="Zpět">‹</button>
+    <div class="songhead">
+      <div id="sTitle" class="stitle"></div>
+      <div id="sArtist" class="sartist"></div>
+    </div>
+    <button id="btnFav" class="iconbtn" title="Oblíbená">♡</button>
+    <button id="btnSet" class="iconbtn" title="Do večera">🍺</button>
+    <button id="btnEdit" class="iconbtn" title="Upravit">✎</button>
+  </header>
+  <div class="toolbar">
+    <div class="grp"><span class="lbl">Tónina</span>
+      <button class="tb" data-act="tr-">−</button><span id="trVal" class="val">0</span><button class="tb" data-act="tr+">+</button>
+    </div>
+    <div class="grp"><span class="lbl">Kapo</span>
+      <button class="tb" data-act="capo-">−</button><span id="capoVal" class="val">0</span><button class="tb" data-act="capo+">+</button>
+    </div>
+    <div class="grp"><span class="lbl">Písmo</span>
+      <button class="tb" data-act="fs-">A−</button><button class="tb" data-act="fs+">A+</button>
+    </div>
+    <div class="grp"><span class="lbl">Posun</span>
+      <button class="tb" data-act="scroll" id="btnScroll">▶</button>
+      <button class="tb" data-act="sp-">−</button><span id="spVal" class="val">3</span><button class="tb" data-act="sp+">+</button>
+    </div>
+    <div class="grp">
+      <button class="tb" data-act="cols" id="btnCols" title="Sloupce">▥</button>
+      <button class="tb" data-act="chordsOnly" id="btnHide" title="Skrýt akordy">A̶</button>
+      <button class="tb" data-act="diag" id="btnDiag" title="Diagramy akordů">♯</button>
+    </div>
+  </div>
+  <div id="songScroll" class="songscroll">
+    <div id="sMeta" class="smeta"></div>
+    <article id="sBody" class="sbody"></article>
+    <div id="sSource" class="ssource"></div>
+  </div>
+  <footer id="diagBar" class="diagbar"></footer>
+  <button id="prevSong" class="navbtn left" title="Předchozí">‹</button>
+  <button id="nextSong" class="navbtn right" title="Další">›</button>
+</section>
+
+<!-- ===== EDITOR ===== -->
+<section id="editView" class="view">
+  <header class="topbar">
+    <button id="edCancel" class="iconbtn" title="Zrušit">✕</button>
+    <div class="songhead"><div class="stitle" id="edHead">Nová píseň</div></div>
+    <button id="edDelete" class="btn danger">Smazat</button>
+    <button id="edSave" class="btn primary">Uložit</button>
+  </header>
+  <div class="editor">
+    <div class="row">
+      <label>Název<input id="edTitle" type="text"></label>
+      <label>Interpret<input id="edArtist" type="text"></label>
+    </div>
+    <div class="row">
+      <label>Štítky (čárkou)<input id="edTags" type="text" placeholder="Country & western, Táborové"></label>
+      <label class="narrow">Kapo<input id="edCapo" type="number" min="0" max="12"></label>
+    </div>
+    <label class="grow">Text s akordy
+      <textarea id="edBody" spellcheck="false" placeholder="Vlož píseň z webu – akordy nad textem se převedou automaticky.&#10;&#10;Příklad:&#10;   G        C       G&#10;Okoř je hrad a v něm..."></textarea>
+    </label>
+    <div class="hint">Podporuje akordy nad textem (zkopírované z webu) i formát ChordPro <code>[G]text</code>. Řádky <code>R:</code>, <code>Ref:</code>, <code>1.</code> se zvýrazní.</div>
+    <div class="previewhead">Náhled</div>
+    <article id="edPreview" class="sbody preview"></article>
+  </div>
+</section>
+
+<!-- ===== NASTAVENÍ ===== -->
+<dialog id="settings">
+  <form method="dialog" class="dlg">
+    <h2>Nastavení</h2>
+    <div class="setrow"><span>Vzhled</span>
+      <select id="setTheme"><option value="dark">Tmavý</option><option value="light">Světlý</option><option value="sepia">Sépie</option></select></div>
+    <div class="setrow"><span>Názvy akordů</span>
+      <select id="setNotation"><option value="cz">České (H, B)</option><option value="intl">Mezinárodní (B, Bb)</option></select></div>
+    <div class="setrow"><span>Mollové akordy</span>
+      <select id="setMinor"><option value="m">Am</option><option value="mi">Ami</option></select></div>
+    <div class="setrow"><span>Výchozí velikost písma</span>
+      <input id="setFont" type="range" min="14" max="40" step="1"></div>
+    <div class="setrow"><span>Nezhasínat obrazovku</span><input id="setWake" type="checkbox"></div>
+    <div class="setrow"><span>Diagramy akordů pod písní</span><input id="setDiag" type="checkbox"></div>
+    <hr>
+    <div class="setrow"><span>Záloha (moje písně, oblíbené, večer)</span>
+      <span><button type="button" id="btnExport" class="btn">Exportovat</button>
+      <label class="btn">Importovat<input id="fileImport" type="file" accept=".json,.txt,.cho,.chordpro,.pro" multiple hidden></label></span></div>
+    <div class="setrow"><span>Večer (setlist)</span><button type="button" id="btnClearSet" class="btn">Vyprázdnit</button></div>
+    <p class="about" id="about"></p>
+    <menu><button class="btn primary" value="ok">Hotovo</button></menu>
+  </form>
+</dialog>
+
+<!-- ===== DIAGRAM POPUP ===== -->
+<div id="chordPop" class="chordpop" hidden></div>
+<div id="toast" class="toast" hidden></div>
+
+<script src="songs.js"></script>
+<script src="chords.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
