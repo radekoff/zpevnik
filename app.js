@@ -508,6 +508,7 @@
   function route() {
     const h = decodeURIComponent(location.hash.slice(1));
     $("#chordPop").hidden = true;
+    $("#playPop").hidden = true;
     if (h.startsWith("s/")) openSong(h.slice(2));
     else if (h.startsWith("e/")) openEditor(h.slice(2));
     else { show("listView"); stopScroll(); wake(false); renderChips(); renderList(); }
@@ -531,6 +532,31 @@
   $("#btnRandom").onclick = () => { const pool = current.length ? current : songs.map((s) => s.id); go("#s/" + encodeURIComponent(pool[Math.floor(Math.random() * pool.length)])); };
   $("#btnAdd").onclick = () => go("#e/new");
   $("#btnBack").onclick = () => (history.length > 1 ? history.back() : go(""));
+  /* přehrání na YouTube Music / YouTube */
+  function playQuery(s) {
+    const t = s.title.replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim();
+    return (s.artist ? s.artist + " " : "") + t;
+  }
+  function openPlay(kind) {
+    const q = playQuery(cur);
+    if (!navigator.onLine) { toast("Pro přehrání je potřeba internet"); return; }
+    const host = kind === "ytm" ? "music.youtube.com" : "www.youtube.com";
+    const path = kind === "ytm" ? "/search?q=" : "/results?search_query=";
+    const web = `https://${host}${path}${encodeURIComponent(q)}`;
+    const pkg = kind === "ytm" ? "com.google.android.apps.youtube.music" : "com.google.android.youtube";
+    if (/Android/i.test(navigator.userAgent)) {
+      location.href = `intent://${host}${path}${encodeURIComponent(q)}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${encodeURIComponent(web)};end`;
+    } else window.open(web, "_blank", "noopener");
+    $("#playPop").hidden = true;
+  }
+  $("#btnPlay").onclick = (e) => {
+    e.stopPropagation();
+    const pp = $("#playPop");
+    $("#playQ").textContent = "Hledat: " + playQuery(cur);
+    pp.hidden = !pp.hidden;
+  };
+  $("#playPop").onclick = (e) => { const b = e.target.closest("[data-play]"); if (b) openPlay(b.dataset.play); };
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest("#playPop") && !e.target.closest("#btnPlay")) $("#playPop").hidden = true; });
   $("#btnEdit").onclick = () => go("#e/" + encodeURIComponent(cur.id));
   $("#btnFav").onclick = () => { S.fav = S.fav.includes(cur.id) ? S.fav.filter((x) => x !== cur.id) : [...S.fav, cur.id]; save(); drawSong(); };
   $("#btnSet").onclick = () => {

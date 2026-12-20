@@ -36,6 +36,7 @@
       <div id="sTitle" class="stitle"></div>
       <div id="sArtist" class="sartist"></div>
     </div>
+    <button id="btnPlay" class="iconbtn" title="Přehrát (YouTube Music)">▶</button>
     <button id="btnFav" class="iconbtn" title="Oblíbená">♡</button>
     <button id="btnSet" class="iconbtn" title="Do večera">🍺</button>
     <button id="btnEdit" class="iconbtn" title="Upravit">✎</button>
@@ -122,6 +123,11 @@
 
 <!-- ===== DIAGRAM POPUP ===== -->
 <div id="chordPop" class="chordpop" hidden></div>
+<div id="playPop" class="playpop" hidden>
+  <button class="btn" data-play="ytm">🎵 YouTube Music</button>
+  <button class="btn" data-play="yt">▶ YouTube</button>
+  <div class="playq" id="playQ"></div>
+</div>
 <div id="toast" class="toast" hidden></div>
 
 <script src="songs.js"></script>

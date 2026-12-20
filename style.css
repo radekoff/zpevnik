@@ -139,3 +139,9 @@ hr { border: 0; border-top: 1px solid var(--line); }
 
 .list .more { justify-content: center; color: var(--fg2); cursor: default; }
 .ssource a { color: var(--fg2); }
+
+.playpop { position: fixed; z-index: 55; top: 76px; right: 14px; background: var(--bg2); border: 1px solid var(--line); border-radius: 16px;
+  padding: 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 10px 40px #0008; min-width: 260px; }
+.playpop[hidden] { display: none; }
+.playpop .btn { font-size: 20px; text-align: left; padding: 14px 16px; }
+.playq { color: var(--fg2); font-size: 14px; padding: 2px 4px; }
