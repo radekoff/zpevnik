@@ -1,4 +1,4 @@
-const CACHE = "zpevnik-20261219230154";
+const CACHE = "zpevnik-20261220074302";
 const FILES = ["./", "./index.html", "./style.css", "./app.js", "./chords.js", "./songs.js", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

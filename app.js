@@ -28,9 +28,13 @@
       r.onupgradeneeded = () => r.result.createObjectStore("kv");
       r.onsuccess = () => res(r.result);
       r.onerror = () => rej(r.error);
+      r.onblocked = () => rej(new Error("blocked"));
     });
   }
   async function idbGet(k) {
+    return Promise.race([idbGet0(k), new Promise((r) => setTimeout(() => r(null), 2500))]);
+  }
+  async function idbGet0(k) {
     try {
       const db = await idb();
       return await new Promise((res) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); });
