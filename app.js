@@ -278,7 +278,8 @@
       }
       let h = label ? `<span class="seg"><span class="c"></span><span class="x label">${esc(label)}&nbsp;</span></span>` : "";
       for (const s of segs) {
-        const c = s.c ? Chords.transpose(s.c, tr, prefs) : "";
+        const auto = s.c && s.c.startsWith("~");
+        const c = s.c ? Chords.transpose(auto ? s.c.slice(1) : s.c, tr, prefs) : "";
         if (chOnly) {
           h += `<span class="seg"><span class="c" data-ch="${esc(c)}">${esc(c)}</span><span class="x bar">${esc(s.x.replace(/\s+/g, " "))}</span></span>`;
           continue;
@@ -287,7 +288,7 @@
         const words = s.x.match(/\S+\s*|\s+/g) || [""];
         words.forEach((w, wi) => {
           const cc = wi === 0 ? c : "";
-          h += `<span class="seg"><span class="c"${cc ? ` data-ch="${esc(cc)}"` : ""}>${esc(cc)}</span><span class="x">${esc(w) || (cc ? "&nbsp;" : "")}</span></span>`;
+          h += `<span class="seg"><span class="c${cc && auto ? " auto" : ""}"${cc ? ` data-ch="${esc(cc)}"` : ""}>${esc(cc)}</span><span class="x">${esc(w) || (cc ? "&nbsp;" : "")}</span></span>`;
         });
       }
       out.push(`<div class="${cls.join(" ")}">${h}</div>`);
@@ -330,7 +331,8 @@
     $("#sBody").style.setProperty("--fs", fs + "px");
     $("#sBody").classList.toggle("cols2", !!S.prefs.cols);
     $("#sBody").classList.toggle("hidech", !!S.prefs.hide);
-    $("#sBody").innerHTML = renderBody(s.body, tr, S.prefs);
+    const body = S.prefs.autofill !== false && typeof AutoFill !== "undefined" ? AutoFill.fill(s.body) : s.body;
+    $("#sBody").innerHTML = renderBody(body, tr, S.prefs);
     $("#trVal").textContent = (p.tr > 0 ? "+" : "") + (p.tr || 0);
     $("#capoVal").textContent = capo;
     $("#spVal").textContent = S.prefs.speed;
@@ -340,6 +342,7 @@
     $("#btnCols").classList.toggle("on", !!S.prefs.cols);
     $("#btnHide").classList.toggle("on", !!S.prefs.hide);
     $("#btnDiag").classList.toggle("on", !!S.prefs.diag);
+    $("#btnAuto").classList.toggle("on", S.prefs.autofill !== false);
     const meta = [];
     if (s._key) {
       const shape = Chords.transpose(s._key, tr, S.prefs);
@@ -579,6 +582,7 @@
     if (a === "cols") S.prefs.cols = !S.prefs.cols;
     if (a === "chordsOnly") S.prefs.hide = !S.prefs.hide;
     if (a === "diag") S.prefs.diag = !S.prefs.diag;
+    if (a === "auto") { S.prefs.autofill = S.prefs.autofill === false; toast(S.prefs.autofill ? "Akordy doplněny do dalších slok" : "Jen původní akordy"); }
     if (a === "scroll") { scrollRaf ? stopScroll() : startScroll(); return; }
     save();
     const st = $("#songScroll").scrollTop;

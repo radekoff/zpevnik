@@ -145,3 +145,5 @@ hr { border: 0; border-top: 1px solid var(--line); }
 .playpop[hidden] { display: none; }
 .playpop .btn { font-size: 20px; text-align: left; padding: 14px 16px; }
 .playq { color: var(--fg2); font-size: 14px; padding: 2px 4px; }
+
+.sbody .seg .c.auto { opacity: .6; font-style: italic; }
